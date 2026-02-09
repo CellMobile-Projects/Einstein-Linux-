@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Einstein Linux&nbsp;</title><meta name="title" content="Einstein Linux&nbsp;"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><style id="__livecodes_styles__"></style><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+<meta charset="UTF-8">
+<title>Einstein Linux</title>
+
+<style>
+:root {
+  --bg: #111;
+  --panel: #222;
+  --accent: #00ff88;
+  --text: #fff;
+}
+
+/* LIGHT THEME */
+.light {
+  --bg: #eaeaea;
+  --panel: #ffffff;
+  --accent: #0066ff;
+  --text: #000;
+}
+
+* {
+  margin: 0;
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+  cursor: none;
+}
+
+/* ===== FAKE CURSOR ===== */
+#cursor {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border-left: 3px solid var(--accent);
+  border-top: 3px solid var(--accent);
+  transform: rotate(-45deg);
+  pointer-events: none;
+  z-index: 99999;
+  display: none;
+}
+
+/* ===== PROTOTYPE LABEL ===== */
+#prototype-label {
+  position: fixed;
+  bottom: 8px;
+  right: 12px;
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 9999;
+  display: none;
+}
+
+/* BOOT */
+#boot {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+/* LOGIN */
+#login {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: white;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+#slider {
+  width: 260px;
+  height: 50px;
+  background: #333;
+  border-radius: 25px;
+  margin-top: 20px;
+  position: relative;
+}
+
+#handle {
+  width: 50px;
+  height: 50px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: absolute;
+  left: 0;
+}
+
+/* DESKTOP */
+#desktop {
+  display: none;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg,#ff9a3c,#b33c00,#4a1a00);
+  color: var(--text);
+}
+
+/* DESKTOP ICONS */
+#icons {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: grid;
+  grid-template-columns: repeat(2,80px);
+  gap: 20px;
+}
+
+.icon {
+  text-align: center;
+  font-size: 12px;
+}
+
+.icon div {
+  font-size: 32px;
+}
+
+/* TASKBAR */
+#taskbar {
+  position: absolute;
+  bottom: 0;
+  height: 44px;
+  width: 100%;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+}
+
+#start {
+  width: 90px;
+  height: 100%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* MENU */
+#menu {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  width: 200px;
+  background: var(--panel);
+  display: none;
+}
+
+/* WINDOWS */
+.window {
+  position: absolute;
+  width: 300px;
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--accent);
+}
+
+.titlebar {
+  background: var(--accent);
+  color: black;
+  padding: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.controls span {
+  margin-left: 8px;
+  cursor: pointer;
+}
+
+.content {
+  padding: 10px;
+}
+
+/* TERMINAL */
+.terminal {
+  background: black;
+  color: var(--accent);
+  height: 180px;
+  overflow-y: auto;
+  font-family: monospace;
+}
+
+input {
+  width: 100%;
+  background: black;
+  color: var(--accent);
+  border: none;
+  outline: none;
+  font-family: monospace;
+}
+</style>
+
+
+
+
+<div id="cursor"></div>
+<div id="prototype-label">Prototype Build</div>
+
+<div id="boot">Einstein Linux booting…</div>
+
+<div id="login">
+  <h1>Einstein Linux</h1>
+  <p>Slide to unlock</p>
+  <div id="slider"><div id="handle"></div></div>
+</div>
+
+<div id="desktop">
+  <div id="icons">
+    <div class="icon" ondblclick="openTerminal()"><div>🖥️</div>Terminal</div>
+    <div class="icon" ondblclick="openFiles()"><div>📁</div>Files</div>
+    <div class="icon" ondblclick="openSettings()"><div>⚙️</div>Settings</div>
+  </div>
+
+  <div id="taskbar">
+    <div id="start">Einstein</div>
+  </div>
+
+  <div id="menu">
+    <div onclick="openTerminal()">Terminal</div>
+    <div onclick="openFiles()">File Manager</div>
+    <div onclick="openSettings()">Settings</div>
+  </div>
+</div>
+
+<script>
+/* ===== FAKE CURSOR ===== */
+function moveCursor(x, y) {
+  cursor.style.left = x + "px";
+  cursor.style.top = y + "px";
+}
+
+document.addEventListener("pointermove", e => {
+  moveCursor(e.clientX, e.clientY);
+}, { passive: true });
+
+document.addEventListener("touchmove", e => {
+  if (!e.touches.length) return;
+  moveCursor(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+
+function showCursor() {
+  cursor.style.display = "block";
+}
+
+/* ===== BOOT ===== */
+setTimeout(() => {
+  boot.style.display = "none";
+  login.style.display = "flex";
+}, 1200);
+
+/* ===== SLIDE TO UNLOCK ===== */
+let dragging = false;
+
+handle.onpointerdown = () => dragging = true;
+document.onpointerup = () => dragging = false;
+
+document.onpointermove = e => {
+  if (!dragging) return;
+  const r = slider.getBoundingClientRect();
+  let x = e.clientX - r.left - 25;
+  x = Math.max(0, Math.min(210, x));
+  handle.style.left = x + "px";
+
+  if (x > 190) {
+    login.style.display = "none";
+    desktop.style.display = "block";
+    showCursor();
+    document.getElementById("prototype-label").style.display = "block";
+  }
+};
+
+/* ===== START MENU ===== */
+start.onclick = () => {
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+};
+
+/* ===== WINDOW SYSTEM ===== */
+function createWindow(title, html) {
+  const w = document.createElement("div");
+  w.className = "window";
+  w.style.top = "80px";
+  w.style.left = "40px";
+  w.innerHTML = `
+    <div class="titlebar">
+      ${title}
+      <div class="controls">
+        <span onclick="this.closest('.window').style.display='none'">▬</span>
+        <span onclick="this.closest('.window').remove()">✕</span>
+      </div>
+    </div>
+    <div class="content">${html}</div>`;
+  desktop.appendChild(w);
+}
+
+/* ===== APPS ===== */
+function openTerminal() {
+  createWindow("Terminal",
+    `<div class="terminal" id="term"></div>
+     <input onkeydown="runCmd(event,this)">`);
+  term.innerHTML = "Einstein Terminal<br>Type <b>help</b><br>";
+}
+
+function runCmd(e, i) {
+  if (e.key !== "Enter") return;
+  const cmd = i.value.trim();
+  term.innerHTML += "&gt; " + cmd + "<br>";
+  i.value = "";
+
+  const cmds = {
+    help: "help, ls, pwd, whoami, neofetch, clear",
+    ls: "documents  downloads  readme.txt",
+    pwd: "/home/einstein",
+    whoami: "einstein",
+    neofetch: "Einstein Linux<br>Prototype Build",
+    clear: () => term.innerHTML = ""
+  };
+
+  if (cmds[cmd]) {
+    typeof cmds[cmd] === "function"
+      ? cmds[cmd]()
+      : term.innerHTML += cmds[cmd] + "<br>";
+  } else {
+    term.innerHTML += "command not found<br>";
+  }
+}
+
+function openFiles() {
+  createWindow("File Manager",
+    "📁 documents<br>📁 downloads<br>📄 readme.txt");
+}
+
+function openSettings() {
+  createWindow("Settings",
+    `<button onclick="setTheme('')">Dark</button>
+     <button onclick="setTheme('light')">Light</button>`);
+}
+
+function setTheme(t) {
+  document.body.className = t;
+}
+</script>
+
+
+<script></script></body></html>
